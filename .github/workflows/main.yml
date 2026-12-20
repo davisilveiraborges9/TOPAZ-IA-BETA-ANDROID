@@ -1,0 +1,42 @@
+
+name: Build TOPAZ AI APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Extract ZIP
+        run: unzip -o TOPAZ_AI_Android_GitHub_Build.zip -d project
+
+      - name: Build APK
+        run: |
+          cd project/TopazAI_Android
+          gradle --no-daemon assembleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TOPAZ-AI-APK
+          path: project/TopazAI_Android/app/build/outputs/apk/debug/*.apk
